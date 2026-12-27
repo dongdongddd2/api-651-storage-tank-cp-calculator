@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dongdongddd2.github.io/api-651-storage-tank-cp-calculator/sitemap.xml

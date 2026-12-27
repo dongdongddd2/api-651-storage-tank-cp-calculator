@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>API RP 651 Storage Tank Bottom Cathodic Protection Calculator | MMO Ribbon Grid &amp; Linear Anode</title>
+  <meta name="description" content="Interactive API RP 651 and NACE SP0193 aboveground storage tank (AST) bottom cathodic protection calculator. Size under-tank MMO titanium ribbon grids, conductor bars, 52-328 mA/m flexible linear anodes, reference electrodes, and transformer-rectifiers.">
+  <link rel="canonical" href="https://dongdongddd2.github.io/api-651-storage-tank-cp-calculator/">
+  <meta property="og:title" content="API RP 651 Aboveground Storage Tank Bottom Cathodic Protection Calculator">
+  <meta property="og:description" content="Exact circular chord integration for under-tank MMO titanium ribbon grids, conductor bar voltage-drop checks, and 52 mA/m to 328 mA/m flexible linear anode tank rings.">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "API RP 651 Aboveground Storage Tank Bottom Cathodic Protection Sizing Calculator",
+        "applicationCategory": "EngineeringApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Jiaozuo Huayu Magnesium Co., Ltd. (CathPro)",
+          "url": "https://www.cathprocp.com"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How is MMO titanium ribbon length calculated for a circular storage tank bottom under API RP 651?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Using exact circular chord integration across the tank radius R with edge clearance c and ribbon center-to-center spacing Sr, each parallel ribbon run at offset y has length 2*sqrt((R-c)^2 - y^2), which converges to Area / Sr while providing an exact cut schedule for field installation."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "When are 52 mA/m, 78 mA/m, or 328 mA/m flexible linear anodes used for storage tanks?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Pre-packaged MMO/Ti flexible linear anodes (1.0 mm wire rated 52 mA/m / 16 mA/ft, 1.5 mm wire rated 78 mA/m, and 3.0 mm wire rated 328 mA/m / 100 mA/ft) are installed in concentric perimeter rings or horizontal directional bores beneath existing storage tanks without lifting the tank floor."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How are permanent under-tank Cu/CuSO4 reference electrodes shipped internationally?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "To comply with international air and courier safety regulations, permanent reference electrodes are shipped as dry-state sealed cavity assemblies with factory lead cables for on-site hydration prior to sand cushion backfilling."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --slate: #1e293b;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0284c7;
+      --wa: #15803d;
+      --wa-hover: #166534;
+      --target-size: 44px;
+    }
+    @media (pointer: coarse) { :root { --target-size: 48px; } }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.55;
+      overflow-wrap: break-word;
+    }
+    :where(a, code) { overflow-wrap: anywhere; }
+    h1, h2, h3 { text-wrap: balance; margin-top: 0; line-height: 1.25; }
+    p, li { text-wrap: pretty; }
+    .num { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    header.topbar {
+      background: var(--navy);
+      color: #f8fafc;
+      padding: 1.25rem 1rem;
+      border-bottom: 3px solid var(--accent);
+    }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 0 1rem; }
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #7dd3fc;
+      border: 1px solid #334155;
+      border-radius: 4px;
+    }
+    .top-links { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+    .top-links a {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.86rem;
+      padding: 0.35rem 0.65rem;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .top-links a:hover { background: #1e293b; color: #fff; }
+    header h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); margin-bottom: 0.4rem; color: #fff; }
+    header p.sub { margin: 0; color: #cbd5e1; font-size: 0.94rem; max-width: 900px; }
+
+    main { padding: 1.5rem 0 3rem; }
+    .grid-main { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+    @media (min-width: 960px) { .grid-main { grid-template-columns: 430px 1fr; align-items: start; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.25rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    fieldset {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 0.95rem;
+      margin: 0 0 1rem 0;
+      min-inline-size: 0;
+    }
+    legend { font-weight: 700; font-size: 0.9rem; color: var(--slate); padding: 0 0.35rem; }
+    .field { display: flex; flex-direction: column; gap: 0.28rem; margin-bottom: 0.85rem; }
+    .field:last-child { margin-bottom: 0; }
+    label { font-size: 0.87rem; font-weight: 600; color: var(--slate); }
+    .hint { font-size: 0.77rem; color: var(--muted); }
+    input[type="number"], select {
+      font: inherit;
+      font-size: max(1rem, 16px);
+      padding: 0.55rem 0.7rem;
+      min-height: var(--target-size);
+      border: 1px solid #64748b;
+      border-radius: 4px;
+      background: #fff;
+      color: var(--navy);
+      width: 100%;
+    }
+    input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .radio-group { display: flex; flex-direction: column; gap: 0.45rem; }
+    .radio-opt {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      min-height: var(--target-size);
+      cursor: pointer;
+      font-size: 0.87rem;
+    }
+    .radio-opt input { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); margin: 0; }
+    .btn-primary {
+      width: 100%;
+      min-height: 48px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0.75rem 1rem;
+    }
+    .btn-primary:hover { background: #0369a1; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+    }
+    .kpi {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      padding: 0.75rem;
+    }
+    .kpi.pass { border-left-color: var(--wa); background: #f0fdf4; }
+    .kpi-lbl { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.3rem; font-weight: 800; color: var(--navy); margin-top: 0.15rem; }
+    .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 0.15rem; }
+
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    @media (min-width: 700px) { .viz-grid { grid-template-columns: 260px 1fr; align-items: center; } }
+    .svg-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+    .svg-card svg { width: 100%; max-width: 240px; height: auto; margin: 0 auto; display: block; }
+
+    .cta-panel {
+      background: #f0fdf4;
+      border: 2px solid #16a34a;
+      border-radius: 6px;
+      padding: 1.1rem;
+      margin: 1.2rem 0;
+    }
+    .cta-panel h3 { font-size: 1.04rem; color: #14532d; margin-bottom: 0.35rem; }
+    .cta-panel p { margin: 0 0 0.85rem 0; font-size: 0.87rem; color: #166534; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+    .btn-wa, .btn-link, .btn-sec {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0.65rem 1rem;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn-wa { background: var(--wa); color: #fff; border: none; flex: 1 1 250px; }
+    .btn-wa:hover { background: var(--wa-hover); }
+    .btn-link { background: var(--navy); color: #fff; border: 1px solid var(--navy); flex: 1 1 210px; }
+    .btn-sec { background: #fff; color: var(--navy); border: 1px solid var(--border); flex: 1 1 155px; }
+
+    .table-wrapper {
+      overflow-x: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-top: 0.8rem;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 0.6rem 0.75rem; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    thead th { background: var(--slate); color: #fff; font-weight: 700; }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    @container (width < 600px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr { border-bottom: 2px solid var(--border); padding: 0.45rem 0; }
+      td { border: none; padding: 0.28rem 0.75rem; }
+      td::before { content: attr(data-label) ": "; font-weight: 700; color: var(--slate); }
+    }
+    .note-strip {
+      background: #f1f5f9;
+      border-left: 4px solid #475569;
+      padding: 0.75rem 0.95rem;
+      font-size: 0.83rem;
+      color: #334155;
+      border-radius: 4px;
+      margin-top: 1rem;
+    }
+    footer {
+      background: var(--navy);
+      color: #cbd5e1;
+      padding: 2rem 1rem;
+      font-size: 0.84rem;
+    }
+    footer a { color: #7dd3fc; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand-row">
+        <span class="badge">API RP 651 · NACE SP0193 · ISO 15589-1</span>
+        <nav class="top-links" aria-label="Tank CP links">
+          <a href="https://dongdongddd2.github.io/">All CP Calculators</a>
+          <a href="https://www.cathprocp.com/mmo-titanium-ribbon-anode.html" target="_blank" rel="noopener">MMO Titanium Ribbon</a>
+          <a href="https://www.cathprocp.com/mmo-flexible-linear-anode.html" target="_blank" rel="noopener">Flexible Linear Anodes</a>
+          <a href="./CathPro_API_RP_651_Storage_Tank_Bottom_MMO_Grid_Sizing_2026.xlsx">Unlocked .XLSX</a>
+        </nav>
+      </div>
+      <h1>API RP 651 Aboveground Storage Tank (AST) Bottom Cathodic Protection Sizing Calculator</h1>
+      <p class="sub">Exact circular chord integration for new-build under-tank MMO titanium ribbon &amp; conductor bar grids (50-year sand cushion design), plus retrofit concentric flexible linear anode rings (52 mA/m, 78 mA/m, and 328 mA/m).</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid-main">
+      <section class="card" aria-labelledby="tank-form-title">
+        <h2 id="tank-form-title" style="font-size:1.14rem;margin-bottom:0.8rem;">1. Storage Tank &amp; System Configuration</h2>
+        <form id="tank-form" action="#tank-results" method="GET">
+          <fieldset>
+            <legend>AST Protection Architecture (API RP 651)</legend>
+            <div class="radio-group">
+              <label class="radio-opt" for="modeGrid">
+                <input type="radio" id="modeGrid" name="mode" value="grid" checked>
+                <span><strong>Under-Tank MMO Ti Ribbon Grid</strong> (New Tank / Floor Replacement with HDPE Liner)</span>
+              </label>
+              <label class="radio-opt" for="modeLinear">
+                <input type="radio" id="modeLinear" name="mode" value="linear">
+                <span><strong>Flexible Linear Anode Concentric Rings</strong> (52 / 78 / 328 mA/m Retrofit or Cushion)</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Tank Geometry &amp; Thermal Demand</legend>
+            <div class="field">
+              <label for="tankDia">Tank Floor Diameter, D (m)</label>
+              <input type="number" id="tankDia" name="dia" value="42" min="4" max="130" step="0.5" required>
+              <span class="hint">Typical crude / product AST: 12 m to 110 m diameter.</span>
+            </div>
+            <div class="field">
+              <label for="baseCd">Base Current Density @ 25 °C (mA/m²)</label>
+              <input type="number" id="baseCd" name="cd" value="15" min="5" max="60" step="0.5" required>
+              <span class="hint">Bare underside steel on clean sand cushion: 10–20 mA/m².</span>
+            </div>
+            <div class="field">
+              <label for="tankTemp">Operating Floor Temperature (°C)</label>
+              <input type="number" id="tankTemp" name="temp" value="25" min="5" max="95" step="1" required>
+              <span class="hint">API RP 651 thermal compensation: +0.25 mA/m² per °C above 25 °C.</span>
+            </div>
+            <div class="field">
+              <label for="designLife">Target System Service Life (Years)</label>
+              <select id="designLife" name="life">
+                <option value="25">25 Years</option>
+                <option value="35">35 Years</option>
+                <option value="50" selected>50 Years (Full Under-Tank Grid Standard)</option>
+              </select>
+            </div>
+          </fieldset>
+
+          <fieldset id="gridFields">
+            <legend>MMO Ribbon &amp; Ti Conductor Bar Grid Pitch</legend>
+            <div class="field">
+              <label for="ribbonSku">MMO Coated Grade 1 Titanium Ribbon Size</label>
+              <select id="ribbonSku" name="ribbon">
+                <option value="MMO-RIB-6.35" selected>6.35 × 0.635 mm (Ir-Ta MMO, 28 mA/m @ 50 yr)</option>
+                <option value="MMO-RIB-12.7">12.7 × 0.635 mm (Ir-Ta MMO, 56 mA/m @ 50 yr)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ribbonPitch">MMO Ribbon Center Spacing, S_r (m)</label>
+              <input type="number" id="ribbonPitch" name="sr" value="1.50" min="0.6" max="3.0" step="0.1">
+            </div>
+            <div class="field">
+              <label for="barPitch">Ti Conductor Bar (12.7×0.9 mm) Pitch, S_c (m)</label>
+              <input type="number" id="barPitch" name="sc" value="3.00" min="1.5" max="6.0" step="0.25">
+            </div>
+          </fieldset>
+
+          <fieldset id="linearFields" hidden>
+            <legend>Pre-Packaged Flexible Linear Anode Selection</legend>
+            <div class="field">
+              <label for="linearSku">Linear Anode Rating (Coke-Breeze Jacketed)</label>
+              <select id="linearSku" name="linear">
+                <option value="LIN-52" selected>1.0 mm MMO/Ti Wire — 52 mA/m (16 mA/ft) @ 25 yr</option>
+                <option value="LIN-78">1.5 mm MMO/Ti Wire — 78 mA/m (24 mA/ft) @ 25 yr</option>
+                <option value="LIN-328">3.0 mm High-Output MMO/Ti — 328 mA/m (100 mA/ft) @ 25 yr</option>
+                <option value="LIN-POLY">Conductive Polymer Linear Anode (16 mm² Cu Core, 52 mA/m)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ringSpacing">Concentric Ring Radial Pitch (m)</label>
+              <input type="number" id="ringSpacing" name="ring" value="2.20" min="0.8" max="5.0" step="0.1">
+            </div>
+          </fieldset>
+
+          <button type="submit" class="btn-primary">Compute Tank Bottom CP Grid &amp; MTO Schedule</button>
+        </form>
+      </section>
+
+      <section class="card" id="tank-results" aria-live="polite">
+        <h2 style="font-size:1.18rem;margin-bottom:0.85rem;">2. Tank Floor Cathodic Protection Design &amp; Bill of Materials</h2>
+
+        <div class="kpi-grid">
+          <div class="kpi pass">
+            <div class="kpi-lbl">Floor Area &amp; Total Current</div>
+            <div class="kpi-val num" id="kpiCurrent">20.8 A</div>
+            <div class="kpi-sub num" id="kpiArea">1,385.4 m² @ 15.0 mA/m²</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl" id="kpiAnodeLbl">MMO Titanium Ribbon</div>
+            <div class="kpi-val num" id="kpiAnodeLen">918 m</div>
+            <div class="kpi-sub num" id="kpiLinearLoad">22.6 mA/m (PASS ≤ 28 mA/m)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl" id="kpiAuxLbl">Ti Conductor Bar</div>
+            <div class="kpi-val num" id="kpiAuxVal">459 m</div>
+            <div class="kpi-sub num" id="kpiWelds">306 Spot-Weld Crossings</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lbl">Transformer-Rectifier</div>
+            <div class="kpi-val num" id="kpiTr">24 V / 30 A</div>
+            <div class="kpi-sub num" id="kpiRefs">3 Dry-Shipped Cu/CuSO4 Cells</div>
+          </div>
+        </div>
+
+        <div class="viz-grid">
+          <div class="svg-card">
+            <svg id="tankSvg" viewBox="0 0 240 240" role="img" aria-label="Circular storage tank bottom MMO anode grid schematic"></svg>
+            <div style="font-size:0.75rem;color:#475569;margin-top:0.35rem;">Blue: Active Anodes · Amber: Conductor Bars · Red: Permanent Cu/CuSO4 Cells</div>
+          </div>
+          <div>
+            <h3 style="font-size:1rem;margin-bottom:0.45rem;">Engineering Verification Summary</h3>
+            <ul id="engNotes" style="margin:0;padding-left:1.15rem;font-size:0.86rem;color:#1e293b;"></ul>
+          </div>
+        </div>
+
+        <div class="cta-panel">
+          <h3>3. Request Documented API RP 651 Tank CP Material Package Quote</h3>
+          <p id="pkgSummary">Package MTO: MMO-RIB-6.35 × 918 m + Ti Conductor Bar 459 m + 3 Permanent Cu/CuSO4 Cells + 24V/30A Rectifier.</p>
+          <div class="cta-row">
+            <a id="waBtn" class="btn-wa" href="https://wa.me/8615978781890?text=Hello%20CathPro" target="_blank" rel="noopener">
+              WhatsApp Package Quote (+86 159 7878 1890)
+            </a>
+            <a id="pageBtn" class="btn-link" href="https://www.cathprocp.com/mmo-titanium-ribbon-anode.html" target="_blank" rel="noopener">
+              Official Tank MMO Spec Page
+            </a>
+            <a id="mailBtn" class="btn-sec" href="mailto:sales@cathprocp.com">
+              Email MTO (sales@cathprocp.com)
+            </a>
+            <button type="button" id="dlCsvBtn" class="btn-sec">Export CSV BOM</button>
+          </div>
+        </div>
+
+        <h3 style="font-size:1.05rem;margin-top:1.25rem;margin-bottom:0.4rem;">4. Complete AST Bottom Cathodic Protection Bill of Materials (MTO)</h3>
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="Storage tank cathodic protection bill of materials">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Component &amp; Technical Specification</th>
+                <th>Quantity</th>
+                <th>Unit</th>
+                <th>Supply Role &amp; Notes</th>
+              </tr>
+            </thead>
+            <tbody id="bomBody"></tbody>
+          </table>
+        </div>
+
+        <div class="note-strip">
+          <strong>Supply Scope &amp; Logistics Compliance:</strong> CathPro (Jiaozuo Huayu Magnesium Co., Ltd.) supplies documented ICCP tank-bottom packages (MMO titanium ribbon, titanium conductor bars, flexible linear anodes, custom copper-busbar junction boxes per approved drawing, transformer-rectifiers, and permanent reference electrodes) as <strong>Project Package Supplier</strong> alongside in-house foundry sacrificial anodes. Permanent <code>Cu/CuSO4</code> reference electrodes are shipped internationally in <strong>dry-shipped sealed cavity state</strong> (for on-site hydration prior to installation) for air/sea courier compliance. Junction boxes are custom-built to buyer circuit drawings (explosion-proof third-party certificates and surge arresters excluded unless specified separately).
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p><strong>CathPro</strong> — Export Brand of <strong>Jiaozuo Huayu Magnesium Co., Ltd.</strong> (Est. 2001 · Jiaozuo, Henan, China).</p>
+      <p>Storage Tank &amp; Terminal CP Engineering Desk: <a href="https://wa.me/8615978781890?text=Hello%20CathPro%2C%20please%20quote%20our%20API%20RP%20651%20storage%20tank%20bottom%20CP%20package.">WhatsApp +86 159 7878 1890</a> · <a href="mailto:sales@cathprocp.com">sales@cathprocp.com</a> · <a href="https://www.cathprocp.com/applications/storage-tank-cathodic-protection.html">AST Cathodic Protection Solutions</a></p>
+    </div>
+  </footer>
+
+  <script>
+    const RIBBON_SPECS = {
+      "MMO-RIB-6.35": { label: "MMO Coated Ti Ribbon (6.35 × 0.635 mm, ASTM B265 Gr.1)", maxMaM_50: 28.0, ohmPerM: 0.138, coilM: 152, url: "https://www.cathprocp.com/mmo-titanium-ribbon-anode.html" },
+      "MMO-RIB-12.7": { label: "MMO Coated Ti Ribbon (12.7 × 0.635 mm, ASTM B265 Gr.1)", maxMaM_50: 56.0, ohmPerM: 0.069, coilM: 152, url: "https://www.cathprocp.com/mmo-ribbon-anode-titanium-conductor-bar.html" }
+    };
+    const LINEAR_SPECS = {
+      "LIN-52": { label: "Pre-Packaged MMO/Ti Flexible Linear Anode (1.0 mm Wire, 52 mA/m / 16 mA/ft)", maxMaM: 52.0, url: "https://www.cathprocp.com/mmo-flexible-linear-anode.html" },
+      "LIN-78": { label: "Pre-Packaged MMO/Ti Flexible Linear Anode (1.5 mm Wire, 78 mA/m / 24 mA/ft)", maxMaM: 78.0, url: "https://www.cathprocp.com/mmo-flexible-linear-anode.html" },
+      "LIN-328": { label: "High-Output Pre-Packaged MMO/Ti Linear Anode (3.0 mm Wire, 328 mA/m / 100 mA/ft)", maxMaM: 328.0, url: "https://www.cathprocp.com/mmo-flexible-linear-anode.html" },
+      "LIN-POLY": { label: "Conductive Polymer Flexible Linear Anode (16 mm² Cu Core, 52 mA/m)", maxMaM: 52.0, url: "https://www.cathprocp.com/conductive-polymer-linear-anode.html" }
+    };
+
+    let currentBom = [];
+
+    function integrateChords(radiusM, clearanceM, pitchM) {
+      const rEff = Math.max(0.5, radiusM - clearanceM);
+      let total = 0;
+      let count = 0;
+      const halfSteps = Math.floor(rEff / pitchM);
+      for (let k = -halfSteps; k <= halfSteps; k++) {
+        const y = k * pitchM;
+        if (Math.abs(y) < rEff) {
+          total += 2 * Math.sqrt(rEff * rEff - y * y);
+          count++;
+        }
+      }
+      return { lengthM: Math.ceil(total), runs: count, rEff };
+    }
+
+    function drawSvg(mode, dia, sr, sc, ringPitch, refCount) {
+      const svg = document.getElementById("tankSvg");
+      const cx = 120, cy = 120, R = 98;
+      const scale = R / (dia / 2);
+      let parts = [`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#e2e8f0" stroke="#0f172a" stroke-width="2.5"/>`];
+
+      if (mode === "grid") {
+        const stepPx = Math.max(9, sr * scale);
+        for (let y = -R + 8; y <= R - 8; y += stepPx) {
+          const xSpan = Math.sqrt(Math.max(0, (R - 5) * (R - 5) - y * y));
+          parts.push(`<line x1="${(cx - xSpan).toFixed(1)}" y1="${(cy + y).toFixed(1)}" x2="${(cx + xSpan).toFixed(1)}" y2="${(cy + y).toFixed(1)}" stroke="#0284c7" stroke-width="1.4"/>`);
+        }
+        const barStepPx = Math.max(16, sc * scale);
+        for (let x = -R + 14; x <= R - 14; x += barStepPx) {
+          const ySpan = Math.sqrt(Math.max(0, (R - 5) * (R - 5) - x * x));
+          parts.push(`<line x1="${(cx + x).toFixed(1)}" y1="${(cy - ySpan).toFixed(1)}" x2="${(cx + x).toFixed(1)}" y2="${(cy + ySpan).toFixed(1)}" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 2"/>`);
+        }
+      } else {
+        const rStep = Math.max(12, ringPitch * scale);
+        for (let rad = R - 8; rad >= 12; rad -= rStep) {
+          parts.push(`<circle cx="${cx}" cy="${cy}" r="${rad.toFixed(1)}" fill="none" stroke="#0284c7" stroke-width="2"/>`);
+        }
+      }
+
+      // Reference cells along radius
+      for (let i = 0; i < Math.min(5, refCount); i++) {
+        const rx = cx - R * 0.72 + (i * (R * 1.44) / Math.max(1, Math.min(5, refCount) - 1));
+        parts.push(`<circle cx="${rx.toFixed(1)}" cy="${cy}" r="4.2" fill="#dc2626" stroke="#fff" stroke-width="1.2"/>`);
+      }
+      svg.innerHTML = parts.join("");
+    }
+
+    function compute() {
+      const mode = document.querySelector('input[name="mode"]:checked').value;
+      document.getElementById("gridFields").hidden = mode !== "grid";
+      document.getElementById("linearFields").hidden = mode !== "linear";
+
+      const dia = Math.max(4, parseFloat(document.getElementById("tankDia").value) || 42);
+      const baseCd = Math.max(2, parseFloat(document.getElementById("baseCd").value) || 15);
+      const tempC = parseFloat(document.getElementById("tankTemp").value) || 25;
+      const lifeYr = parseFloat(document.getElementById("designLife").value) || 50;
+
+      const effCd = baseCd + Math.max(0, tempC - 25) * 0.25;
+      const areaM2 = Math.PI * Math.pow(dia / 2, 2);
+      const totalCurrentA = (areaM2 * effCd) / 1000.0;
+      const refCells = Math.max(3, Math.ceil(dia / 15));
+      const trAmps = Math.max(10, Math.ceil((totalCurrentA * 1.25) / 5) * 5);
+      const trVolts = mode === "grid" ? 24 : 36;
+
+      document.getElementById("kpiCurrent").textContent = `${totalCurrentA.toFixed(1)} A`;
+      document.getElementById("kpiArea").textContent = `${areaM2.toFixed(1)} m² @ ${effCd.toFixed(1)} mA/m²`;
+      document.getElementById("kpiTr").textContent = `${trVolts} V / ${trAmps} A`;
+      document.getElementById("kpiRefs").textContent = `${refCells} Dry-Shipped Cu/CuSO4 Cells`;
+
+      const notes = [];
+      currentBom = [];
+      let waText = "";
+      let targetUrl = "https://www.cathprocp.com/mmo-titanium-ribbon-anode.html";
+
+      if (mode === "grid") {
+        const rKey = document.getElementById("ribbonSku").value;
+        const spec = RIBBON_SPECS[rKey];
+        let sr = Math.max(0.5, parseFloat(document.getElementById("ribbonPitch").value) || 1.5);
+        const sc = Math.max(1.0, parseFloat(document.getElementById("barPitch").value) || 3.0);
+
+        const ribChords = integrateChords(dia / 2, 0.30, sr);
+        const barChords = integrateChords(dia / 2, 0.45, sc);
+        const linearMaM = (totalCurrentA * 1000.0) / Math.max(1, ribChords.lengthM);
+        const ratingScale = lifeYr <= 25 ? 1.45 : (lifeYr <= 35 ? 1.18 : 1.0);
+        const allowedMaM = spec.maxMaM_50 * ratingScale;
+        const passLoad = linearMaM <= allowedMaM;
+        const welds = Math.ceil(ribChords.lengthM / sc);
+        const coils = Math.ceil(ribChords.lengthM / spec.coilM);
+        const halfSpan = sc / 2.0;
+        const vDropMv = ((linearMaM / 1000.0) * spec.ohmPerM * halfSpan * halfSpan * 0.5) * 1000.0;
+        const feedPoints = Math.max(2, Math.ceil(totalCurrentA / 10));
+
+        document.getElementById("kpiAnodeLbl").textContent = "MMO Titanium Ribbon";
+        document.getElementById("kpiAnodeLen").textContent = `${ribChords.lengthM.toLocaleString()} m`;
+        document.getElementById("kpiLinearLoad").textContent = `${linearMaM.toFixed(1)} mA/m (${passLoad ? "PASS" : "REDUCE PITCH"} ≤ ${allowedMaM.toFixed(0)})`;
+        document.getElementById("kpiAuxLbl").textContent = "Ti Conductor Bar";
+        document.getElementById("kpiAuxVal").textContent = `${barChords.lengthM.toLocaleString()} m`;
+        document.getElementById("kpiWelds").textContent = `${welds.toLocaleString()} Spot-Weld Crossings`;
+
+        notes.push(`Exact circular chord integration across ${ribChords.runs} parallel MMO ribbon runs (${sr.toFixed(2)} m spacing, 0.30 m chime clearance).`);
+        notes.push(`Longitudinal ribbon potential attenuation between conductor bars (${sc.toFixed(2)} m pitch): ${vDropMv.toFixed(2)} mV (well below 200 mV API RP 651 uniformity limit).`);
+        notes.push(`Recommended ${feedPoints} symmetric power-feed Ti conductor bar terminations routed to positive header junction box.`);
+        if (!passLoad) {
+          notes.push(`Advisory: Linear current load (${linearMaM.toFixed(1)} mA/m) exceeds ${lifeYr}-year rating (${allowedMaM.toFixed(0)} mA/m). Reduce ribbon spacing S_r or switch to 12.7 × 0.635 mm MMO ribbon.`);
+        }
+
+        currentBom = [
+          ["1", spec.label, ribChords.lengthM, `m (${coils} coils)`, "Supplier — ASTM B265 Gr.1 + Ir-Ta MMO"],
+          ["2", "Titanium Conductor Bar (12.7 × 0.90 mm, ASTM B265 Grade 1)", barChords.lengthM, "m", "Supplier — Orthogonal current distributor"],
+          ["3", "Permanent Under-Tank Cu/CuSO4 Reference Electrode + Slotted Tube", refCells, "pcs", "Supplier — Dry-shipped sealed cavity + HMWPE lead"],
+          ["4", "Custom Anode Header & Shunt Junction Box (Copper Busbar)", 1, "set", "Supplier — Per approved circuit drawing"],
+          ["5", `Air/Oil-Cooled CP Transformer-Rectifier (${trVolts} V DC / ${trAmps} A DC)`, 1, "unit", "Supplier — Continuous stepless/SCR control"]
+        ];
+        targetUrl = spec.url;
+        const sumTxt = `API RP 651 Tank Grid (${dia}m Ø): ${rKey} × ${ribChords.lengthM} m + Ti Conductor Bar ${barChords.lengthM} m + ${refCells} Permanent Cu/CuSO4 Cells + ${trVolts}V/${trAmps}A Rectifier.`;
+        document.getElementById("pkgSummary").textContent = sumTxt;
+        waText = `Hello CathPro, please quote ${sumTxt}`;
+        drawSvg("grid", dia, sr, sc, 2.0, refCells);
+      } else {
+        const lKey = document.getElementById("linearSku").value;
+        const spec = LINEAR_SPECS[lKey];
+        const ringPitch = Math.max(0.8, parseFloat(document.getElementById("ringSpacing").value) || 2.2);
+        let totalRingLen = 0;
+        let ringCount = 0;
+        for (let r = (dia / 2) - 0.8; r >= 1.2; r -= ringPitch) {
+          totalRingLen += 2 * Math.PI * r;
+          ringCount++;
+        }
+        totalRingLen = Math.max(Math.ceil(totalRingLen), Math.ceil((totalCurrentA * 1000.0) / spec.maxMaM));
+        const linearMaM = (totalCurrentA * 1000.0) / totalRingLen;
+
+        document.getElementById("kpiAnodeLbl").textContent = "Flexible Linear Anode";
+        document.getElementById("kpiAnodeLen").textContent = `${totalRingLen.toLocaleString()} m`;
+        document.getElementById("kpiLinearLoad").textContent = `${linearMaM.toFixed(1)} mA/m (Rated ≤ ${spec.maxMaM} mA/m)`;
+        document.getElementById("kpiAuxLbl").textContent = "Concentric Rings";
+        document.getElementById("kpiAuxVal").textContent = `${ringCount} rings`;
+        document.getElementById("kpiWelds").textContent = `Radial Pitch ${ringPitch.toFixed(2)} m`;
+
+        notes.push(`Concentric ring architecture: ${ringCount} pre-packaged coke-breeze jacketed linear anode loops totaling ${totalRingLen} m.`);
+        notes.push(`Linear output loading ${linearMaM.toFixed(1)} mA/m vs rated ${spec.maxMaM.toFixed(0)} mA/m (${((linearMaM / spec.maxMaM) * 100).toFixed(0)}% capacity utilization).`);
+        notes.push(`Includes factory splice kits and dry-shipped permanent Cu/CuSO4 reference cells positioned from tank perimeter toward center.`);
+
+        currentBom = [
+          ["1", spec.label, totalRingLen, "m", "Supplier — Pre-packaged coke breeze + porous jacket"],
+          ["2", "Permanent Under-Tank Cu/CuSO4 Reference Electrode", refCells, "pcs", "Supplier — Dry-shipped sealed cavity + lead cable"],
+          ["3", "Anode Distribution & Calibrated Shunt Junction Box", 1, "set", "Supplier — Per approved circuit drawing"],
+          ["4", `CP Transformer-Rectifier (${trVolts} V DC / ${trAmps} A DC)`, 1, "unit", "Supplier — 25% current design margin"]
+        ];
+        targetUrl = spec.url;
+        const sumTxt = `API RP 651 Tank Linear Ring (${dia}m Ø): ${lKey} × ${totalRingLen} m (${ringCount} rings) + ${refCells} Permanent Cu/CuSO4 Cells + ${trVolts}V/${trAmps}A Rectifier.`;
+        document.getElementById("pkgSummary").textContent = sumTxt;
+        waText = `Hello CathPro, please quote ${sumTxt}`;
+        drawSvg("linear", dia, 1.5, 3.0, ringPitch, refCells);
+      }
+
+      document.getElementById("engNotes").innerHTML = notes.map(n => `<li style="margin-bottom:0.4rem;">${n}</li>`).join("");
+      document.getElementById("bomBody").innerHTML = currentBom.map(r => `
+        <tr>
+          <td data-label="Item" class="num">${r[0]}</td>
+          <td data-label="Component"><strong>${r[1]}</strong></td>
+          <td data-label="Quantity" class="num"><strong>${Number(r[2]).toLocaleString()}</strong></td>
+          <td data-label="Unit">${r[3]}</td>
+          <td data-label="Supply Role & Notes">${r[4]}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("waBtn").href = `https://wa.me/8615978781890?text=${encodeURIComponent(waText)}`;
+      document.getElementById("pageBtn").href = targetUrl;
+      document.getElementById("mailBtn").href = `mailto:sales@cathprocp.com?subject=${encodeURIComponent("API RP 651 Storage Tank CP Package MTO")}&body=${encodeURIComponent(waText)}`;
+    }
+
+    document.getElementById("tank-form").addEventListener("submit", (e) => { e.preventDefault(); compute(); });
+    document.querySelectorAll('#tank-form input, #tank-form select').forEach(el => {
+      el.addEventListener("input", compute);
+      el.addEventListener("change", compute);
+    });
+
+    document.getElementById("dlCsvBtn").addEventListener("click", () => {
+      const header = [["Item", "Specification", "Quantity", "Unit", "Supply Role"]];
+      const footer = [["RFQ", "CathPro WhatsApp +86 159 7878 1890", "sales@cathprocp.com", "https://www.cathprocp.com", ""]];
+      const csv = header.concat(currentBom, footer).map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "CathPro_API_RP_651_Storage_Tank_CP_MTO.csv";
+      a.click();
+    });
+
+    compute();
+  </script>
+</body>
+</html>
